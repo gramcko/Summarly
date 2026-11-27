@@ -211,6 +211,7 @@ export function ContactDetailView({ contactId }: { contactId: string }) {
           />
           <CardBody>
             <form
+              method="post"
               onSubmit={(event) => void handleRename(event)}
               className="flex flex-col gap-3 sm:flex-row sm:items-end"
             >

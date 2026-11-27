@@ -21,6 +21,8 @@ import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/States";
 import { api, toApiError, type ApiError } from "@/lib/api";
+import { buildAssistantSuggestions } from "@/lib/assistant-suggestions";
+import { useResource } from "@/lib/hooks";
 import { formatDateTime } from "@/lib/time";
 
 /**
@@ -31,12 +33,6 @@ const MAX_TURNS = 20;
 
 /** Contract limit for a single turn's content (`AssistantTurn.content`). */
 const MAX_CONTENT_LENGTH = 4000;
-
-const SUGGESTED_PROMPTS = [
-  "Summarize Grupo prueba today",
-  "Which groups does Carlos participate in?",
-  "When did Carlos mention the invoice?",
-] as const;
 
 interface ChatMessage {
   /** Local React key only; never sent to the API. */
@@ -157,6 +153,19 @@ export function AssistantChat() {
   const inputId = useId();
   const suggestionsId = useId();
   const hintId = `${inputId}-hint`;
+
+  /**
+   * Starter prompts come from this installation's own monitored groups and
+   * roster: one small fetch on mount, no polling. A failed request only
+   * removes its chip — the chat itself is never blocked and no error is
+   * shown for suggestions.
+   */
+  const groups = useResource(() => api.groups(), []);
+  const contacts = useResource(() => api.contacts(), []);
+  const suggestions = buildAssistantSuggestions({
+    groups: groups.data ?? [],
+    contacts: contacts.data,
+  });
 
   const lastMessage =
     messages.length === 0 ? null : (messages[messages.length - 1] ?? null);
@@ -282,31 +291,33 @@ export function AssistantChat() {
         }
       />
       <CardBody className="space-y-4">
-        <div>
-          <p
-            id={suggestionsId}
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500"
-          >
-            Suggested prompts
-          </p>
-          <div
-            role="group"
-            aria-labelledby={suggestionsId}
-            className="mt-2 flex flex-wrap gap-2"
-          >
-            {SUGGESTED_PROMPTS.map((prompt) => (
-              <Button
-                key={prompt}
-                variant="secondary"
-                size="sm"
-                onClick={() => submit(prompt)}
-                disabled={sending}
-              >
-                {prompt}
-              </Button>
-            ))}
+        {suggestions.length === 0 ? null : (
+          <div>
+            <p
+              id={suggestionsId}
+              className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500"
+            >
+              Suggested prompts
+            </p>
+            <div
+              role="group"
+              aria-labelledby={suggestionsId}
+              className="mt-2 flex flex-wrap gap-2"
+            >
+              {suggestions.map((prompt) => (
+                <Button
+                  key={prompt}
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => submit(prompt)}
+                  disabled={sending}
+                >
+                  {prompt}
+                </Button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div
           ref={transcriptRef}
@@ -315,7 +326,11 @@ export function AssistantChat() {
           {messages.length === 0 && !sending ? (
             <EmptyState
               title="No messages yet"
-              description="Try a suggested prompt or ask your own question below."
+              description={
+                suggestions.length === 0
+                  ? "Ask your own question below."
+                  : "Try a suggested prompt or ask your own question below."
+              }
             />
           ) : (
             <ol aria-label="Conversation" className="space-y-3">
@@ -356,6 +371,7 @@ export function AssistantChat() {
         )}
 
         <form
+          method="post"
           noValidate
           onSubmit={(event) => {
             event.preventDefault();

@@ -179,6 +179,7 @@ export function MessagesTab({
   return (
     <div className="space-y-4">
       <form
+        method="post"
         noValidate
         onSubmit={handleApply}
         className="rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5"

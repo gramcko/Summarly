@@ -144,7 +144,7 @@ export default function SetupPage() {
           </p>
         </div>
 
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
           <TextField
             id="new-password"
             label="Administrator password"

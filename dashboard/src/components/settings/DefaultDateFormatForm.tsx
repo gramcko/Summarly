@@ -69,6 +69,7 @@ function DateFormatEditor({
       />
       <CardBody>
         <form
+          method="post"
           onSubmit={(event) => void handleSubmit(event)}
           className="flex flex-col gap-3 sm:flex-row sm:items-end"
         >

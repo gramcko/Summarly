@@ -77,7 +77,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
           <TextField
             id="password"
             label="Password"

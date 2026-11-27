@@ -150,19 +150,46 @@ test("AssistantChat sends on Enter, keeps Shift+Enter for new lines", async () =
   );
 });
 
-test("AssistantChat offers the suggested prompts", async () => {
+test("AssistantChat derives its suggested prompts from installation data", async () => {
   const source = await readFile(CHAT_URL, "utf8");
 
-  for (const prompt of [
-    "Summarize Grupo prueba today",
-    "Which groups does Carlos participate in?",
-    "When did Carlos mention the invoice?",
-  ]) {
-    assert.ok(
-      source.includes(`"${prompt}"`),
-      `suggested prompt missing: ${prompt}`,
-    );
-  }
+  // The chips quote real names, so they must come from the API the dashboard
+  // already exposes — never from a hardcoded demo group or person.
+  assert.match(
+    source,
+    /buildAssistantSuggestions\(\{/,
+    "suggested prompts are not built from the installation's data",
+  );
+  assert.match(
+    source,
+    /useResource\(\(\) => api\.groups\(\), \[\]\)/,
+    "the chat does not load the groups for its suggested prompts",
+  );
+  assert.match(
+    source,
+    /useResource\(\(\) => api\.contacts\(\), \[\]\)/,
+    "the chat does not load the contacts for its suggested prompts",
+  );
+  assert.equal(
+    source.includes("Grupo prueba"),
+    false,
+    "a demo group name is still hardcoded in the suggested prompts",
+  );
+  assert.equal(
+    source.includes("Carlos"),
+    false,
+    "a demo contact name is still hardcoded in the suggested prompts",
+  );
+  assert.match(
+    source,
+    /\{suggestions\.map\(\(prompt\) => \(/,
+    "the chips are not rendered from the derived suggestions",
+  );
+  assert.match(
+    source,
+    /\{suggestions\.length === 0 \? null : \(/,
+    "the suggestion section must disappear when there is nothing to suggest",
+  );
 });
 
 test("AssistantChat links citations and pending runs to dashboard routes", async () => {

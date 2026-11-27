@@ -225,7 +225,7 @@ export function RequestRunForm({
       />
       <CardBody className="space-y-4">
         <IanaTimeZoneOptions />
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
           <GroupCombobox
             groups={groups}
             value={selectedGroupId}

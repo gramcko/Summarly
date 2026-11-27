@@ -132,7 +132,7 @@ export function ProviderForm({ initial, onSaved }: ProviderFormProps) {
         actions={<ApiKeyBadge hasApiKey={hasApiKey} />}
       />
       <CardBody>
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
           {configured ? null : (
             <Alert tone="info" title="AI provider is not configured yet">
               Set the provider and model, then save. Summaries cannot be generated

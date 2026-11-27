@@ -108,7 +108,7 @@ export default function RecoverPage() {
           </p>
         </div>
 
-        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+        <form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
           <TextField
             id="recovery-code"
             label="Recovery code"

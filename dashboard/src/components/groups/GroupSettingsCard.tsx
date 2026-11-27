@@ -241,7 +241,7 @@ export function GroupSettingsCard({
       ) : null}
       <CardBody>
         <div className="space-y-4">
-          <form noValidate onSubmit={handleSubmit} className="space-y-4">
+          <form method="post" noValidate onSubmit={handleSubmit} className="space-y-4">
             <CheckboxField
               id={`${baseId}-monitored`}
               label="Monitor this group"
