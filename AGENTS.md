@@ -29,6 +29,7 @@ These rules apply to all coding agents working in this repository. Read this fil
 - End-to-end (starts real services including the summary-worker): `npm run test:e2e`
 - Database migrations: `npm run migrate -w @summarly/backend up` (or `down`; requires `DATABASE_URL`, see `.env.example`)
 - CLI password reset (recovery option B): `npm run reset-password -w @summarly/backend`
+- Demo seed (screenshots only): `npm run seed:demo` — requires `DATABASE_URL` naming a database whose name **ends in `_demo`** and `SUMMARLY_SEED_CONFIRM=yes`. It **empties the application tables** of that disposable demo database before inserting the demo rows; never point it at real data (see `docs/screenshots.md`).
 - Provider smoke test (one tiny live Gemini call validating the request shape; prints a fixed error code or a success marker — never keys or responses): `node scripts/provider-smoke.mjs`
 - Lint: not configured yet — `npm run lint` does not exist (follow-up in docs/decisions/0001)
 - Run the narrowest relevant checks first, then broader checks when the changed surface warrants them.

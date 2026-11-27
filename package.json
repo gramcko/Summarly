@@ -22,7 +22,8 @@
     "test:e2e": "node scripts/e2e.mjs",
     "setup": "node scripts/setup.mjs",
     "backup": "node scripts/backup.mjs",
-    "restore": "node scripts/restore.mjs"
+    "restore": "node scripts/restore.mjs",
+    "seed:demo": "node scripts/seed-demo-data.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
