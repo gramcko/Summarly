@@ -68,43 +68,42 @@ default time zone, and the default date format.
 
 ## Features
 
-- **WhatsApp linking** — QR or phone-number pairing code from the dashboard;
-  in-app **End session / Unlink** (remote revoke), **Delete connection data**
-  (local session reset + fresh QR), plus a live **Test session** health probe.
-- **Group discovery and opt-in monitoring** — groups are discovered
-  unmonitored; the admin opts each one in.
-- **Daily and manual summaries** — scheduled or on-demand, per group, with
-  IANA time zones and half-open intervals.
-- **Complete group capture** — every message in a monitored group, including
-  the linked account's own messages, is captured for summarization.
-- **Custom summary instructions** — per-run guidance sent as a separate,
-  labelled channel to the AI provider.
-- **Group detail** — summaries, member roster, chat history, and settings.
-- **Contacts** — people who participate in monitored groups, the groups they
-  are in, and the messages they sent across those groups.
-- **Contact name overrides** — admins can rename a contact; the override wins
-  over WhatsApp/roster names.
-- **Search and filters** — groups and contacts can be searched/filtered.
-- **Dashboard assistant** — ask questions in English or Spanish over
-  monitored data: "do a summary on Equipo Ventas today", "which groups
-  does Ana participate in?", "when did Ana talk about the launch?".
-  Answers cite the groups, messages, or runs they used; conversations
-  stay in the browser and are never stored. When Gemini is configured, a
-  model call may classify the question and an optional second call may
-  rewrite the reply text, but the tools, citations, and runs always come
-  from monitored data.
-- **Live notifications** — toasts for summary requested/started/completed/
-  failed, history-import requests, and contact renames.
-- **Collapsible sidebar** - icon-only rail on desktop, full labels when open;
-  clicking a navigation item collapses it again.
-- **History import** — bounded, best-effort backfill of older messages for a
-  monitored group (WhatsApp decides what history is available).
-- **Default time zone setting** — used for new groups, as the initial value
-  in the summary request form, and for generic dashboard timestamps.
-- **Default date format setting** — choose DD/MM/YYYY, MM/DD/YYYY,
-  YYYY-MM-DD, or DD MMM YYYY for dates across the dashboard.
-- **AI provider settings** — Google Gemini or the deterministic mock provider;
-  saved API keys are encrypted server-side and never returned to the browser.
+- **Verifiable summaries** — every decision, task, and open question keeps a
+  reference to the message that supports it, and each reference opens that
+  exact message. Claims the conversation does not support are dropped rather
+  than presented as agreed.
+- **Daily and on-demand summaries** — per group, with IANA time zones and
+  half-open day intervals so consecutive days never overlap or miss a message.
+  Custom per-run instructions travel as a separate, labelled channel. Missed
+  days are backfilled, and runs whose queue job was lost are re-queued.
+- **Opt-in group capture** — groups are discovered unmonitored and the admin
+  chooses which ones are recorded. Every message is captured, including the
+  linked account's own, and ingestion is idempotent on WhatsApp message IDs, so
+  retries and redeliveries never duplicate history.
+- **Dashboard assistant** — ask questions in English or Spanish across
+  monitored groups, messages, and completed summaries. Answers cite the
+  groups, messages, or runs they used, and the conversation never leaves the
+  browser. It works without any AI key; with Gemini configured, model calls can
+  classify the question and polish the reply, but the data always comes from
+  your database.
+- **Contacts and roster** — members per group with admin badges and departed
+  members, plus name overrides that win over WhatsApp and roster names.
+- **Search across everything** — groups, contacts, and message history.
+- **Bounded history import** — best-effort backfill of older messages for a
+  monitored group, capped in batches, rounds, messages, and wall-clock time
+  (WhatsApp decides what history exists).
+- **Privacy controls** — opt-in retention that deletes captured messages after
+  a configured number of days while keeping summaries and runs; AI provider
+  keys encrypted at rest with a master key kept outside the database and never
+  returned to the browser; logs that omit message content, credentials, and
+  session material.
+- **Single-administrator access** — scrypt-hashed password, httpOnly session
+  cookies, rate-limited login, and one-time recovery codes for lockout.
+- **Self-hosted production packaging** — one-command setup that generates
+  configuration and starts the stack, Caddy TLS, one-shot migrations, and
+  backup/restore scripts for PostgreSQL and the WhatsApp session.
+- **Bring your own model** — Google Gemini or the deterministic mock provider;
+  the mock keeps development and tests offline and free.
 
 ## Architecture
 
