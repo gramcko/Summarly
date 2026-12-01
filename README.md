@@ -22,23 +22,16 @@ failed), and the monitored groups.
 
 ![Summarly overview page: a connected WhatsApp session, three recent summary runs, and three groups with two monitored](docs/assets/demo-overview.png)
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>Captured chat history</b> — every message in a monitored group, with
-      sender names and dates. The image shows the Acme Launch messages tab
-      under yesterday's date heading, with six text messages from five
-      members.<br><br>
-      <img src="docs/assets/demo-messages.png" width="100%" alt="Messages tab for Acme Launch with a date heading at the top and six text messages from five members, each showing a sender name and time">
-    </td>
-    <td width="50%" valign="top">
-      <b>Summary with source references</b> — overview, key discussions,
-      decisions, proposals, and tasks; each claim keeps a reference to the
-      message it came from.<br><br>
-      <img src="docs/assets/demo-summary.png" width="100%" alt="AI-generated summary for Acme Launch showing an overview, key discussions, and confirmed decisions with collapsed source-message references">
-    </td>
-  </tr>
-</table>
+**Captured chat history** — every message in a monitored group, with sender
+names and dates. The image shows the Acme Launch messages tab under yesterday's
+date heading, with six text messages from five members.
+
+![Messages tab for Acme Launch with a date heading at the top and six text messages from five members, each showing a sender name and time](docs/assets/demo-messages.png)
+
+**Summary with source references** — overview, key discussions, decisions,
+proposals, and tasks; each claim keeps a reference to the message it came from.
+
+![AI-generated summary for Acme Launch showing an overview, key discussions, and confirmed decisions with collapsed source-message references](docs/assets/demo-summary.png)
 
 **Source references open the cited message** — clicking a reference switches
 the run to **Messages used** and highlights the original message in the
@@ -46,20 +39,15 @@ conversation, so a claim can be checked against what was actually said.
 
 ![Animation: a source reference in a summary is clicked and the run switches to the Messages used tab, highlighting the cited message](docs/assets/demo-source-link.gif)
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <b>Assistant</b> — questions in English or Spanish answered from
-      monitored data only, listing the groups, messages, or runs used.<br><br>
-      <img src="docs/assets/demo-assistant.png" width="100%" alt="Dashboard assistant answering a question about which groups Ana participates in, with group sources listed under the answer">
-    </td>
-    <td width="50%" valign="top">
-      <b>Member roster</b> — names, admin badges, and members who left, as
-      observed by the bot worker.<br><br>
-      <img src="docs/assets/demo-members.png" width="100%" alt="Members tab for Acme Launch listing five active members and one who left, with admin badges and member IDs">
-    </td>
-  </tr>
-</table>
+**Assistant** — questions in English or Spanish answered from monitored data
+only, listing the groups, messages, or runs used.
+
+![Dashboard assistant answering a question about which groups Ana participates in, with group sources listed under the answer](docs/assets/demo-assistant.png)
+
+**Member roster** — names, admin badges, and members who left, as observed by
+the bot worker.
+
+![Members tab for Acme Launch listing five active members and one who left, with admin badges and member IDs](docs/assets/demo-members.png)
 
 **Settings** — the AI provider (here the deterministic `mock` provider), the
 default time zone, and the default date format.

@@ -113,7 +113,7 @@ Viewport 1440×900. Leave the desktop sidebar in its default icon-rail state
 | File | Page | Wait for | Framing |
 | --- | --- | --- | --- |
 | `demo-overview.png` | `/` | "Acme Launch" | viewport, top |
-| `demo-messages.png` | `/groups/0a000000-0000-4000-8000-000000000001?tab=messages` | a seeded message body | scroll the chat pane so yesterday's date heading is at the top of the pane (it read `THU, 26/11/2026` when this image was captured), then capture **full page** (the page is 1044 px tall; a 900 px viewport would cut the last bubbles) |
+| `demo-messages.png` | `/groups/0a000000-0000-4000-8000-000000000001?tab=messages` | a seeded message body | scroll the chat pane so yesterday's date heading is at the top of the pane (it read `THU, 26/11/2026` when this image was captured), then capture **full page** (the page is 1044 px tall; a 900 px viewport would cut the last bubbles), then apply the main-column crop in [§4b](#4b-crop-to-the-main-column) |
 | `demo-summary.png` | `/runs/0c000000-0000-4000-8000-000000000001` | "Confirmed decisions" | leave every source disclosure collapsed (the shipped image has none open), then scroll to ~549 px so the AI notice, overview, key discussions, and the confirmed decisions are all visible without clipping text |
 | `demo-members.png` | `/groups/0a000000-0000-4000-8000-000000000001?tab=members` | "Refresh members" | viewport, top |
 | `demo-assistant.png` | `/assistant` | "Suggested prompts" | click the data-derived contact chip `Which groups does Ana Demo (PM) participate in?` and wait for the "Sources" list; the page then fits 1440×900 exactly. The chips are built from the monitored groups and the contact roster, so an empty install shows none |
@@ -126,7 +126,53 @@ Notes:
 - Wait for real seeded text before shooting; never capture a skeleton, an
   empty pane, or an error banner.
 - If a still looks clipped, fix the scroll position or the wait and retake it —
-  do not crop text.
+  do not crop text. The only crop allowed is the main-column crop in §4b, and
+  it must never cut a character or a card border.
+
+## 4b. Crop to the main column
+
+GitHub renders README content at about **880 px** wide, and a two-column table
+halves that to roughly 430 px per cell, so a 1440 px capture would display at
+~30% scale and be unreadable. The README now stacks these stills full width, so
+each one is cropped to the main column: drop the 72 px icon sidebar (everything
+left of x = 196), the empty right margin, and the dead space under shorter
+content. Keep the page header and tabs where they give context, and never cut
+text or a half-visible card border.
+
+Capture first, then crop. `ffmpeg` refuses to read and write the same path, so
+write a temp file and replace it:
+
+```bash
+# demo-messages.png: keeps the Acme Launch header, tabs, range form, chat history
+ffmpeg -y -i docs/assets/demo-messages.png -vf "crop=1120:990:196:30" demo-messages.tmp.png
+mv demo-messages.tmp.png docs/assets/demo-messages.png
+
+# demo-summary.png: already scrolled, keeps the whole summary column
+ffmpeg -y -i docs/assets/demo-summary.png -vf "crop=1120:900:196:0" demo-summary.tmp.png
+mv demo-summary.tmp.png docs/assets/demo-summary.png
+
+# demo-members.png: keeps the page header and the whole list card
+ffmpeg -y -i docs/assets/demo-members.png -vf "crop=1120:670:196:30" demo-members.tmp.png
+mv demo-members.tmp.png docs/assets/demo-members.png
+
+# demo-assistant.png: keeps the title, chips, transcript and composer
+ffmpeg -y -i docs/assets/demo-assistant.png -vf "crop=1120:800:196:30" demo-assistant.tmp.png
+mv demo-assistant.tmp.png docs/assets/demo-assistant.png
+```
+
+Resulting images:
+
+| File | Source | Crop (w:h:x:y) | Result |
+| --- | --- | --- | --- |
+| `demo-messages.png` | 1440×1044 | `1120:990:196:30` | 1120×990 |
+| `demo-summary.png` | 1440×900 | `1120:900:196:0` | 1120×900 |
+| `demo-members.png` | 1440×900 | `1120:670:196:30` | 1120×670 |
+| `demo-assistant.png` | 1440×900 | `1120:800:196:30` | 1120×800 |
+
+Do **not** crop `demo-overview.png` (already 1440×900, full width) or
+`demo-settings.png` (already a full-page 1440×1400 capture), and never touch the
+GIF. Open every cropped file and check the edges: no clipped character, no
+half-visible card border, no sidebar sliver.
 
 ## 5. Record the source-link GIF
 
