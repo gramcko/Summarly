@@ -95,6 +95,8 @@ default time zone, and the default date format.
 
 ## Architecture
 
+![Summarly container view: an admin browser reaches Caddy over HTTPS; Caddy proxies to the Next.js dashboard, which proxies /api to the Fastify backend; the backend reads and writes PostgreSQL, enqueues summary runs in Redis, and supervises both workers; Redis feeds the summary worker, which reads interval messages from PostgreSQL, persists the validated summary, and calls Google Gemini (or the mock provider); the bot worker holds the Baileys WhatsApp session and inserts captured messages into PostgreSQL; a one-shot migrate container applies migrations to PostgreSQL before the application services start](docs/assets/architecture.png)
+
 | Service | Responsibility |
 | --- | --- |
 | `backend` | HTTP API, authentication/authorization, use cases, group/run/contact data, scheduling/reconciliation, worker supervision |
@@ -109,6 +111,33 @@ default time zone, and the default date format.
   store for chat history or completed results.
 - WhatsApp-specific behavior is isolated behind an adapter; AI providers behind
   a shared interface.
+
+### Why this stack
+
+- **TypeScript end to end, with Zod contracts in `packages/contracts`.** The
+  backend, both workers, and the dashboard import the same schemas, so an API
+  shape cannot drift between them without failing a type-check.
+- **PostgreSQL is the only source of truth.** Messages, groups, runs, summaries,
+  rosters, and settings live in one database, so Redis can be flushed without
+  losing any of them, and duplicate-safe writes are enforced by unique
+  constraints instead of process memory.
+- **Redis holds queue state only.** BullMQ jobs carry a run identifier and a
+  time interval — never conversations, credentials, or keys.
+- **Workers are separate processes.** A WhatsApp socket or a provider timeout
+  cannot stall the HTTP API, and neither worker owns request validation,
+  scheduling, or reconciliation — the backend does.
+- **Baileys sits behind an adapter.** It is an unofficial Web client that can
+  break, so its events and session lifecycle stay inside `bot-worker` behind one
+  boundary.
+- **AI providers sit behind one interface.** Gemini and the deterministic mock
+  implement the same contract, which keeps tests and offline use free of paid
+  calls.
+- **The browser only talks to the dashboard.** Same-origin `/api` rewrites and an
+  httpOnly session cookie mean no CORS configuration and no database credentials
+  in the browser.
+- **One host, Docker Compose, Caddy in front.** The target is a single
+  self-hosted installation: only Caddy publishes ports, it terminates TLS for
+  `$DOMAIN`, and there is no orchestrator to operate.
 
 ## Requirements
 
